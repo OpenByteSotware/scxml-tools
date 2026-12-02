@@ -12,6 +12,8 @@ suite('Stage 124 W3C transition-domain conformance', () => {
     const snapshot = new ScxmlSimulator(xml).initialize().snapshot;
     assert.strictEqual(snapshot.completed, true);
     assert.deepStrictEqual(snapshot.active, ['pass']);
+    assert.strictEqual(snapshot.dataModel.rootEntries, 1);
+    assert.strictEqual(snapshot.dataModel.rootExits, 0);
     assert.strictEqual(snapshot.dataModel.compoundEntries, 2);
     assert.strictEqual(snapshot.dataModel.compoundExits, 2);
     assert.strictEqual(snapshot.dataModel.leafEntries, 3);

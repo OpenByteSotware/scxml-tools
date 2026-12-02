@@ -83,10 +83,6 @@ function nearestParallelRegion(id: string, parallelId: string, parentById: Map<s
 function validateTargetSet(source: StateNode, transition: Transition, semantics: ReturnType<typeof collectStateSemantics>, errors: string[]): void {
   const targets = transition.targets;
   [...new Set(targets.filter((target, index) => targets.indexOf(target) !== index))].forEach(target => errors.push(`State ${source.id} transition contains duplicate target ${target}.`));
-  if (transition.type === 'internal') {
-    if (source.kind !== 'state' || !source.children.length) { errors.push(`State ${source.id} uses an internal transition but is not a compound state.`); }
-    targets.filter(target => !isDescendant(target, source.id, semantics.descendantsById)).forEach(target => errors.push(`Internal transition from ${source.id} must target a descendant; ${target} is outside its hierarchy.`));
-  }
   for (let i = 0; i < targets.length; i++) for (let j = i + 1; j < targets.length; j++) {
     const left = targets[i], right = targets[j]; if (left === right) { continue; }
     if (isDescendant(left, right, semantics.descendantsById) || isDescendant(right, left, semantics.descendantsById)) { errors.push(`Transition from ${source.id} cannot target both ancestor and descendant states ${left} and ${right}.`); continue; }
@@ -318,7 +314,7 @@ function descriptorMatches(left:string,right:string):boolean{const match=(d:stri
 function validateNormativeTransitions(states:StateNode[],messages:string[]):void{
  const semantics=collectStateSemantics(states),all:StateNode[]=[];const collect=(state:StateNode):void=>{all.push(state);state.children.forEach(collect);};states.forEach(collect);const infos:NormativeTransitionInfo[]=[];let order=0;
  for(const source of all)source.transitions.forEach((transition,index)=>{const domain=transitionDomain(source,transition,semantics);infos.push({source,transition,index,depth:normativeDepth(source.id,semantics.parentById),order:order++,domain,exitSet:computeExitSet(domain,all,semantics)});});
- for(const info of infos){if(info.transition.targets.length&&!info.domain)messages.push(`Transition ${info.index+1} from ${info.source.id} has no legal transition domain.`);if(info.transition.type==='internal'&&(info.domain?.kind!=='state'||info.domain.state.id!==info.source.id))messages.push(`Internal transition ${info.index+1} from ${info.source.id} is not confined to descendants of its source.`);}
+ for(const info of infos){if(info.transition.targets.length&&!info.domain)messages.push(`Transition ${info.index+1} from ${info.source.id} has no legal transition domain.`);}
  for(let i=0;i<infos.length;i++)for(let j=i+1;j<infos.length;j++){const a=infos[i],b=infos[j];if(!a.transition.event||!b.transition.event||!descriptorMatches(a.transition.event,b.transition.event))continue;const related=normativeDescendantOrSelf(a.source.id,b.source.id,semantics)||normativeDescendantOrSelf(b.source.id,a.source.id,semantics);if(related){const deeper=a.depth>b.depth?a:b,other=deeper===a?b:a;messages.push(`Transition ${deeper.index+1} from ${deeper.source.id} preempts matching ancestor transition ${other.index+1} from ${other.source.id} by source depth.`);}else if([...a.exitSet].some(id=>b.exitSet.has(id))){const first=a.order<b.order?a:b,second=first===a?b:a;messages.push(`Transition ${first.index+1} from ${first.source.id} wins document-order conflict with transition ${second.index+1} from ${second.source.id}.`);}}
  for(const source of all){const first=source.transitions.findIndex(item=>!item.event&&!item.cond);if(first>=0&&first<source.transitions.length-1)messages.push(`Unconditional eventless transition ${first+1} from ${source.id} makes later transitions in the same source unreachable during stabilization.`);}
 }

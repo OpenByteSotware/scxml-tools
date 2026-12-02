@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" name="stage124_w3c_transition_domains" datamodel="ecmascript" initial="case504">
+  <datamodel>
+    <data id="rootEntries" expr="0"/><data id="rootExits" expr="0"/>
+    <data id="compoundEntries" expr="0"/><data id="compoundExits" expr="0"/>
+    <data id="leafEntries" expr="0"/><data id="leafExits" expr="0"/>
+    <data id="result" expr="0"/>
+  </datamodel>
+  <state id="case504" initial="left504">
+    <onentry><assign location="rootEntries" expr="rootEntries + 1"/></onentry>
+    <onexit><assign location="rootExits" expr="rootExits + 1"/></onexit>
+    <state id="left504"><transition target="right504"/></state>
+    <state id="right504"><transition cond="rootEntries === 1 &amp;&amp; rootExits === 0" target="case505"/><transition target="fail"/></state>
+  </state>
+  <state id="case505" initial="source505">
+    <state id="source505" initial="old505">
+      <onentry><assign location="compoundEntries" expr="compoundEntries + 1"/></onentry>
+      <onexit><assign location="compoundExits" expr="compoundExits + 1"/></onexit>
+      <transition type="internal" target="new505"/>
+      <state id="old505"><onexit><assign location="leafExits" expr="leafExits + 1"/></onexit></state>
+      <state id="new505"><onentry><assign location="leafEntries" expr="leafEntries + 1"/></onentry><transition cond="compoundEntries === 1 &amp;&amp; compoundExits === 0 &amp;&amp; leafEntries === 1 &amp;&amp; leafExits === 1" target="case506"/><transition target="fail"/></state>
+    </state>
+  </state>
+  <state id="case506" initial="source506">
+    <state id="source506" initial="leaf506">
+      <onentry><assign location="compoundEntries" expr="compoundEntries + 1"/></onentry>
+      <onexit><assign location="compoundExits" expr="compoundExits + 1"/></onexit>
+      <state id="leaf506"><transition type="internal" target="outside506"/></state>
+    </state>
+    <state id="outside506"><transition cond="compoundEntries === 2 &amp;&amp; compoundExits === 2" target="case533"/><transition target="fail"/></state>
+  </state>
+  <state id="case533" initial="atomic533">
+    <state id="atomic533">
+      <onentry><assign location="leafEntries" expr="leafEntries + 1"/></onentry>
+      <onexit><assign location="leafExits" expr="leafExits + 1"/></onexit>
+      <transition type="internal" cond="leafEntries === 2" target="atomic533"/>
+      <transition cond="leafEntries === 3 &amp;&amp; leafExits === 2" target="pass"/>
+      <transition target="fail"/>
+    </state>
+  </state>
+  <final id="pass"/><final id="fail"/>
+</scxml>

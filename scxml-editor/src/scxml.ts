@@ -325,10 +325,23 @@ function validateReachability(states: StateNode[], rootInitial: string | undefin
   const add = (state: StateNode, owner?: StateNode): void => { all.set(state.id, state); parent.set(state.id, owner); state.children.forEach(child => add(child, state)); };
   states.forEach(state => add(state));
   const reachable = new Set<string>(); const queue: string[] = [];
-  const enter = (id: string): void => {
+  const mark = (id: string): void => {
     if (reachable.has(id) || !all.has(id)) return;
     reachable.add(id); queue.push(id);
-    const state = all.get(id)!;
+  };
+  const enter = (id: string): void => {
+    const state = all.get(id);
+    if (!state) return;
+    // Entering a target also enters all of its ancestors. History targets
+    // therefore make their owning compound or parallel state reachable.
+    const lineage: StateNode[] = [];
+    let owner = parent.get(id);
+    while (owner) { lineage.unshift(owner); owner = parent.get(owner.id); }
+    lineage.forEach(ancestor => mark(ancestor.id));
+    mark(id);
+    // A history state's queued default transition supplies its fallback
+    // configuration. Do not also follow the owner's ordinary initial here.
+    if (state.kind === 'history') return;
     if (state.kind === 'parallel') state.children.filter(child => child.kind !== 'history').forEach(child => enter(child.id));
     else if (state.initial) String(state.initial).split(/\s+/).filter(Boolean).forEach(enter);
   };

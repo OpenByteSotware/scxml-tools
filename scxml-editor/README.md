@@ -1,9 +1,9 @@
 # SCXML State Chart Editor
 
 
-![ESCXML Simulator move](docs/images/Simulate_and_move.gif)
+(docs/images/Simulate_and_move.gif)
 
-![ESCXML Simulator zoom](docs/images/zoom_in_zoom_out.gif)
+(docs/images/zoom_in_zoom_out.gif)
 
 
 Initial VS Code extension milestone:

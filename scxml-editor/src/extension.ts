@@ -75,6 +75,13 @@ class StateChartEditorProvider implements vscode.CustomTextEditorProvider {
 
   async resolveCustomTextEditor(document: vscode.TextDocument, panel: vscode.WebviewPanel): Promise<void> {
     panel.webview.options = { enableScripts: true };
+    // VS Code can create a new .scxml resource as an empty file before the
+    // custom editor is resolved. Seed only blank documents so the graphical
+    // editor always starts with a valid SCXML root without overwriting invalid
+    // non-blank source that the user may want to repair.
+    if (!document.getText().trim()) {
+      await applyDocumentText(document, emptyDocument());
+    }
     const storageKey = `scxml.layout:${document.uri.toString()}`;
     let layout = this.context.workspaceState.get<Layout>(storageKey, {});
     let selectedId: string | undefined;

@@ -15,3 +15,8 @@
 - For the w3c-ecma profile, index resources from the suite parent while selecting tests only from the profile directory.
 - Add `--resource-root` for nonstandard corpus layouts.
 - Preserve shared invoke, script, and data URI aliases without counting helper SCXML files as test cases.
+
+#### Stage 125.3 new blank document initialization
+- Initialize a blank or whitespace-only `.scxml` file with the required XML declaration and SCXML 1.0 root before the graphical editor renders.
+- Allow states to be added immediately to files created through the normal VS Code new-file workflow.
+- Preserve non-blank malformed XML so users can inspect and repair it instead of silently replacing source.

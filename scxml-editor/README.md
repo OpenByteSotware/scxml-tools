@@ -23,6 +23,9 @@ This project aims for W3C SCXML manditory conformance.  Providing an easy way to
 # History state
 ![ESCXML Simulator history_shallow](docs/images/history_shallow.gif)
 
+# New State Machine from scratch
+![ESCXML Simulator new_state_machine](docs/images/new_scxml_file.gif)
+
 ## Run
 
 ```bash

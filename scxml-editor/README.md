@@ -572,3 +572,5 @@ npm run test:w3c -- --suite /path/to/w3c-suite --range 400-450 --output w3c-resu
 
 
 ![ESCXML Simulator Demo](docs/images/Simulate_and_move.gif)
+
+![ESCXML Simulator Demo](docs/images/zoom_in_zoom_out.gif)

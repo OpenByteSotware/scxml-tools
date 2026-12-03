@@ -1,10 +1,13 @@
 # SCXML State Chart Editor
 
-
+# Simulate and move state
 ![ESCXML Simulator move](docs/images/Simulate_and_move.gif)
 
+# Zoom in and out
 ![ESCXML Simulator zoom](docs/images/zoom_in_zoom_out.gif)
 
+# State Selection in outline
+![ESCXML Simulator state_select](docs/images/state_select_outline.gif)
 
 Initial VS Code extension milestone:
 

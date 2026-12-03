@@ -569,3 +569,6 @@ npm run test:w3c -- --suite /path/to/w3c-suite --range 400-450 --output w3c-resu
 ```
 
 `W3C_SCXML_TESTS` can supply the suite path when `--suite` is omitted. Results are printed live and written as JSON. Exit status is `0` when no tests fail or encounter harness errors, `1` for conformance failures, and `2` for harness setup errors.
+
+
+![ESCXML Simulator Demo](docs/images/Simulate_and_move.gif)

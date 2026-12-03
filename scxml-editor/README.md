@@ -1,5 +1,6 @@
 # SCXML State Chart Editor
-
+# The SCXML State chart editor and Simulator
+This project aims for W3C SCXML manditory conformance.  Providing an easy way to develop state charts.  Code generation coming soon.
 # Simulate and move state
 ![ESCXML Simulator move](docs/images/Simulate_and_move.gif)
 

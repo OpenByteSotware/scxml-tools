@@ -16,6 +16,9 @@
 # Show errors and warnings
 ![ESCXML Simulator warning_error](docs/images/warning_error_view.gif)
 
+# Make a state parallel
+![ESCXML Simulator state_parallel](docs/images/make_parallel.gif)
+
 ## Run
 
 ```bash

@@ -8,5 +8,12 @@
     "sourceMap": true,
     "noEmit": false
   },
-  "include": ["src/w3cRunner.ts", "src/simulator.ts", "src/scxml.ts", "src/xmlSource.ts", "src/expressionValidation.ts"]
+  "include": [
+    "src/w3cRunner.ts",
+    "src/simulator.ts",
+    "src/scxml.ts",
+    "src/xmlSource.ts",
+    "src/expressionValidation.ts",
+    "src/resourceUris.ts"
+  ]
 }

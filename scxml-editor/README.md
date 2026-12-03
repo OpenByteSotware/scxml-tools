@@ -20,6 +20,9 @@ This project aims for W3C SCXML manditory conformance.  Providing an easy way to
 # Make a state parallel
 ![ESCXML Simulator state_parallel](docs/images/make_parallel.gif)
 
+# History state
+![ESCXML Simulator history_shallow](docs/images/history_shallow.gif)
+
 ## Run
 
 ```bash

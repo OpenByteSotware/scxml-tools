@@ -27,7 +27,7 @@ This project aims for W3C SCXML manditory conformance.  Providing an easy way to
 # New State Machine from scratch
 ![ESCXML Simulator new_state_machine](scxml-editor/docs/images/new_scxml_file.gif)
 
-#Moving state inside another state
+# Moving state inside another state
 ![ESCXML Simulator new_parent_state](scxml-editor/docs/images/changing_parent_state.gif)
 
 ## Run

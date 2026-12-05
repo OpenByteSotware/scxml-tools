@@ -1,30 +1,31 @@
 # SCXML State Chart Editor
 # The SCXML State chart editor and Simulator
 This project aims for W3C SCXML manditory conformance.  Providing an easy way to develop state charts.  Code generation coming soon.
+
 # Simulate and move state
-![ESCXML Simulator move](docs/images/Simulate_and_move.gif)
+![ESCXML Simulator move](scxml-editor/docs/images/Simulate_and_move.gif)
 
 # Zoom in and out
-![ESCXML Simulator zoom](docs/images/zoom_in_zoom_out.gif)
+![ESCXML Simulator zoom](scxml-editor/docs/images/zoom_in_zoom_out.gif)
 
 # State Selection in outline
-![ESCXML Simulator state_select](docs/images/state_select_outline.gif)
+![ESCXML Simulator state_select](scxml-editor/docs/images/state_select_outline.gif)
 
 # State Parent and Child Sub state machine
 ## Double click to go into sub state machine
-![ESCXML Simulator parent_child](docs/images/parent_child.gif)
+![ESCXML Simulator parent_child](scxml-editor/docs/images/parent_child.gif)
 
 # Show errors and warnings
-![ESCXML Simulator warning_error](docs/images/warning_error_view.gif)
+![ESCXML Simulator warning_error](scxml-editor/docs/images/warning_error_view.gif)
 
 # Make a state parallel
-![ESCXML Simulator state_parallel](docs/images/make_parallel.gif)
+![ESCXML Simulator state_parallel](scxml-editor/docs/images/make_parallel.gif)
 
 # History state
-![ESCXML Simulator history_shallow](docs/images/history_shallow.gif)
+![ESCXML Simulator history_shallow](scxml-editor/docs/images/history_shallow.gif)
 
 # New State Machine from scratch
-![ESCXML Simulator new_state_machine](docs/images/new_scxml_file.gif)
+![ESCXML Simulator new_state_machine](scxml-editor/docs/images/new_scxml_file.gif)
 
 ## Run
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="check">
+  <datamodel><data id="result" expr="false"/></datamodel>
+  <state id="check">
+    <onentry><assign location="result" expr="Math.acos(1) == 0 &amp;&amp; Math.acosh(1) == 0 &amp;&amp; Math.asin(0) == 0 &amp;&amp; Math.asinh(0) == 0 &amp;&amp; Math.atan(0) == 0 &amp;&amp; Math.atan2(0,1) == 0 &amp;&amp; Math.atanh(0) == 0 &amp;&amp; Math.clz32(1) == 31 &amp;&amp; Math.cos(0) == 1 &amp;&amp; Math.cosh(0) == 1 &amp;&amp; Math.exp(0) == 1 &amp;&amp; Math.expm1(0) == 0 &amp;&amp; Math.fround(1.5) == 1.5 &amp;&amp; Math.hypot(3,4) == 5 &amp;&amp; Math.imul(3,4) == 12 &amp;&amp; Math.log(1) == 0 &amp;&amp; Math.log10(100) == 2 &amp;&amp; Math.log1p(0) == 0 &amp;&amp; Math.log2(8) == 3 &amp;&amp; Math.sin(0) == 0 &amp;&amp; Math.sinh(0) == 0 &amp;&amp; Math.tan(0) == 0 &amp;&amp; Math.tanh(0) == 0 &amp;&amp; Math.LN10 &gt; 2 &amp;&amp; Math.LN2 &lt; 1 &amp;&amp; Math.LOG10E &lt; 1 &amp;&amp; Math.LOG2E &gt; 1 &amp;&amp; Math.SQRT1_2 &lt; 1 &amp;&amp; Math.SQRT2 &gt; 1 &amp;&amp; Math.random() &gt;= 0 &amp;&amp; Math.random() &lt; 1"/></onentry>
+    <transition cond="result" target="pass"/>
+    <transition target="fail"/>
+  </state>
+  <final id="pass"/><final id="fail"/>
+</scxml>

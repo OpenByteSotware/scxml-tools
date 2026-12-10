@@ -8,6 +8,7 @@ suite('W3C Test230a autoforward event identity', () => {
     const xml = fs.readFileSync(path.resolve(__dirname, '../../src/test/fixtures/w3c_test230a_pass_fail.scxml'), 'utf8');
     const sim = new ScxmlSimulator(xml);
     let result = sim.initialize();
+    assert.deepStrictEqual(result.snapshot.active, ['pass'], result.snapshot.trace.map(x => x.message).join('\n'));
     const queue = [...result.effects.filter(e => e.kind === 'send')];
     let steps = 0;
     while (queue.length && !result.snapshot.completed && steps++ < 10) {

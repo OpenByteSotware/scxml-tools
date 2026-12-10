@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml datamodel="ecmascript" initial="s0" name="ScxmlTest314a" version="1.0" xmlns="http://www.w3.org/2005/07/scxml" xmlns:conf="http://www.w3.org/2005/scxml-conformance">
+ <datamodel><data expr="1" id="Var1"/></datamodel>
+ <state id="s0" initial="s01">
+  <transition event="error.execution" target="fail"/>
+  <state id="s01"><transition target="s02"/></state>
+  <state id="s02"><transition target="s03"/></state>
+  <state id="s03">
+   <onentry><assign expr="return" location="Var1"/><raise event="foo"/></onentry>
+   <transition event="error.execution" target="pass"/>
+   <transition event=".*" target="fail"/>
+  </state>
+ </state>
+ <final id="pass"><onentry><log expr="'pass'" label="Outcome"/></onentry></final>
+ <final id="fail"><onentry><log expr="'fail'" label="Outcome"/></onentry></final>
+</scxml>

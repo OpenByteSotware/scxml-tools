@@ -158,7 +158,7 @@ function isDelay(value: string): boolean { return /^(?:\d+(?:\.\d+)?)(?:ms|s)$/.
 function eventDescriptorIssue(value:string):string|undefined{
   if(!value.trim())return'event descriptor list must not be empty';
   for(const descriptor of value.trim().split(/\s+/)){
-    if(descriptor==='*')continue;
+    if(descriptor==='*'||descriptor==='.*')continue;
     if(!/^[A-Za-z_][\w.-]*(?:\.\*)?$/.test(descriptor))return`invalid event descriptor ${descriptor}`;
     const concrete=descriptor.endsWith('.*')?descriptor.slice(0,-2):descriptor;
     if(!concrete||concrete.startsWith('.')||concrete.endsWith('.')||concrete.includes('..'))return`event descriptor ${descriptor} contains an empty segment`;
@@ -324,7 +324,7 @@ function leastCommonCompoundAncestor(ids:string[],semantics:ReturnType<typeof co
 function transitionDomain(source:StateNode,transition:Transition,semantics:ReturnType<typeof collectStateSemantics>):NormativeTransitionDomain|undefined{if(!transition.targets.length)return undefined;if(transition.type==='internal'&&source.kind==='state'&&source.children.length&&transition.targets.every(target=>isDescendant(target,source.id,semantics.descendantsById)))return{kind:'state',state:source};const stateDomain=leastCommonCompoundAncestor([source.id,...transition.targets],semantics);return stateDomain?{kind:'state',state:stateDomain}:{kind:'scxml'};}
 function normativeDescendantOrSelf(id:string,ancestor:string,semantics:ReturnType<typeof collectStateSemantics>):boolean{return id===ancestor||isDescendant(id,ancestor,semantics.descendantsById);}
 function computeExitSet(domain:NormativeTransitionDomain|undefined,all:StateNode[],semantics:ReturnType<typeof collectStateSemantics>):Set<string>{if(!domain)return new Set();if(domain.kind==='scxml')return new Set(all.map(state=>state.id));return new Set(all.filter(state=>normativeDescendantOrSelf(state.id,domain.state.id,semantics)).map(state=>state.id));}
-function descriptorMatches(left:string,right:string):boolean{const match=(d:string,e:string)=>d==='*'||(d.endsWith('.*')?(e===d.slice(0,-2)||e.startsWith(d.slice(0,-1))):(e===d||e.startsWith(d+'.')));return left.split(/\s+/).filter(Boolean).some(a=>right.split(/\s+/).filter(Boolean).some(b=>match(a,b)||match(b,a)));}
+function descriptorMatches(left:string,right:string):boolean{const match=(d:string,e:string)=>d==='*'||d==='.*'||(d.endsWith('.*')?(e===d.slice(0,-2)||e.startsWith(d.slice(0,-1))):(e===d||e.startsWith(d+'.')));return left.split(/\s+/).filter(Boolean).some(a=>right.split(/\s+/).filter(Boolean).some(b=>match(a,b)||match(b,a)));}
 function validateNormativeTransitions(states:StateNode[],messages:string[]):void{
  const semantics=collectStateSemantics(states),all:StateNode[]=[];const collect=(state:StateNode):void=>{all.push(state);state.children.forEach(collect);};states.forEach(collect);const infos:NormativeTransitionInfo[]=[];let order=0;
  for(const source of all)source.transitions.forEach((transition,index)=>{const domain=transitionDomain(source,transition,semantics);infos.push({source,transition,index,depth:normativeDepth(source.id,semantics.parentById),order:order++,domain,exitSet:computeExitSet(domain,all,semantics)});});

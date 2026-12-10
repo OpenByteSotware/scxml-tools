@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="start">
+  <state id="start">
+    <datamodel><data id="GetEventData">function(ev) { return ev.name; }</data></datamodel>
+    <invoke type="http://www.w3.org/TR/scxml/" autoforward="true"><content>
+      <scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="child">
+        <datamodel><data id="GetEventData">function(ev) { return ev.name; }</data></datamodel>
+        <state id="child"><onentry><send event="ping" target="#_parent"/></onentry><transition event="ping" target="childDone"/></state>
+        <final id="childDone"/>
+      </scxml>
+    </content></invoke>
+    <transition event="done.invoke" target="pass"/>
+    <transition event="*" target="fail"/>
+  </state>
+  <final id="pass"/><final id="fail"/>
+</scxml>

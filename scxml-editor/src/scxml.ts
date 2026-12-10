@@ -170,8 +170,22 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
   const add = (message: string, element: XmlSourceElement, code: string, attribute?: string): void => {
     const [start, end] = attribute ? attributeRange(element, attribute) : [element.start, element.openEnd]; out.push(problem(message,start,end,code));
   };
-  const ids = new Map<string, XmlSourceElement>();
-  const invokeIds = new Map<string, XmlSourceElement>();
+  // Each <scxml> document owns its own ID namespace, including inline invoked documents.
+  const scopeOf = (element: XmlSourceElement): XmlSourceElement => {
+    let current: XmlSourceElement | undefined = element;
+    while (current && current.localName !== 'scxml') current = current.parent;
+    return current ?? root;
+  };
+  const scopedIds = new Map<XmlSourceElement, Map<string, XmlSourceElement>>();
+  const scopedInvokeIds = new Map<XmlSourceElement, Map<string, XmlSourceElement>>();
+  const mapFor = (maps: Map<XmlSourceElement, Map<string, XmlSourceElement>>, element: XmlSourceElement): Map<string, XmlSourceElement> => {
+    const scope = scopeOf(element);
+    let values = maps.get(scope);
+    if (!values) { values = new Map(); maps.set(scope, values); }
+    return values;
+  };
+  const idsFor = (element: XmlSourceElement) => mapFor(scopedIds, element);
+  const invokeIdsFor = (element: XmlSourceElement) => mapFor(scopedInvokeIds, element);
   const version=getAttribute(root,'version')?.value;
   if(version!==undefined&&version!=='1.0')add('scxml version must be 1.0.',root,'schema.version','version');
   const namespace=namespaceInScope(root,'');
@@ -209,7 +223,7 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
       for(const attribute of element.attributes){if(!attribute.name.startsWith('xmlns')&&!attribute.name.includes(':')&&ATTRS[local]&&!ATTRS[local].has(attribute.name))out.push(problem(`Attribute ${attribute.name} is not allowed on <${local}>.`,attribute.start,attribute.end,'schema.attribute'));}
       for(const required of REQUIRED[local]??[]){if(!getAttribute(element,required))add(`<${local}> requires attribute ${required}.`,element,'schema.requiredAttribute');}
       validateOrder(element);
-      const id=getAttribute(element,'id')?.value;if(id!==undefined){if(!isXmlId(id))add(`ID ${id} is not a valid XML identifier.`,element,'schema.id','id');else if(ids.has(id))add(`Duplicate ID ${id}.`,element,'schema.duplicateId','id');else ids.set(id,element);}
+      const ids=idsFor(element);const id=getAttribute(element,'id')?.value;if(id!==undefined){if(!isXmlId(id))add(`ID ${id} is not a valid XML identifier.`,element,'schema.id','id');else if(ids.has(id))add(`Duplicate ID ${id}.`,element,'schema.duplicateId','id');else ids.set(id,element);}
       if(local==='transition'){
         const type=getAttribute(element,'type')?.value;if(type!==undefined&&type!=='internal'&&type!=='external')add('transition type must be internal or external.',element,'schema.transitionType','type');
         const owner=element.parent?.localName;
@@ -227,7 +241,7 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
         const target=getAttribute(element,'target')?.value;if(target&&!isIoTarget(target))add('send target must be a URI or an SCXML target.',element,'io.target','target');
         const type=getAttribute(element,'type')?.value;if(type&&type!==SCXML_PROCESSOR_ALIAS&&!isUri(type))add('send type must be scxml or an I/O processor URI.',element,'io.processorType','type');
       }
-      if(local==='invoke'){const invokeId=getAttribute(element,'id')?.value;if(invokeId){if(invokeIds.has(invokeId))add(`Duplicate invoke ID ${invokeId}.`,element,'semantic.duplicateInvokeId','id');else invokeIds.set(invokeId,element);}}
+      if(local==='invoke'){const invokeIds=invokeIdsFor(element);const invokeId=getAttribute(element,'id')?.value;if(invokeId){if(invokeIds.has(invokeId))add(`Duplicate invoke ID ${invokeId}.`,element,'semantic.duplicateInvokeId','id');else invokeIds.set(invokeId,element);}}
       const children=(name:string)=>element.children.filter(child=>!child.name.includes(':')&&child.localName===name);
       if((local==='scxml'||local==='state')&&getAttribute(element,'initial')&&children('initial').length)add(`<${local}> cannot define both initial and a direct <initial> child.`,element,'schema.initialConflict','initial');
       if((local==='scxml'||local==='state')&&children('initial').length>1)add(`<${local}> may contain at most one <initial> child.`,element,'schema.cardinality');
@@ -258,7 +272,7 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
   };
   visit(root);
   // Resolve IDREF/IDREFS after all IDs have been collected.
-  const checkRef=(element:XmlSourceElement,name:string,directOwner?:XmlSourceElement):void=>{const attribute=getAttribute(element,name);if(!attribute)return;for(const id of attribute.value.split(/\s+/).filter(Boolean)){if(!ids.has(id))out.push(problem(`${name} references missing ID ${id}.`,attribute.start,attribute.end,'schema.missingReference'));else if(directOwner&&ids.get(id)?.parent!==directOwner)out.push(problem(`${name} target ${id} must be a direct child.`,attribute.start,attribute.end,'schema.referenceScope'));}};
+  const checkRef=(element:XmlSourceElement,name:string,directOwner?:XmlSourceElement):void=>{const ids=idsFor(element);const attribute=getAttribute(element,name);if(!attribute)return;for(const id of attribute.value.split(/\s+/).filter(Boolean)){if(!ids.has(id))out.push(problem(`${name} references missing ID ${id}.`,attribute.start,attribute.end,'schema.missingReference'));else if(directOwner&&ids.get(id)?.parent!==directOwner)out.push(problem(`${name} target ${id} must be a direct child.`,attribute.start,attribute.end,'schema.referenceScope'));}};
   for(const element of root.children.length||root.localName==='scxml'?[root,...root.children]:[root]){void element;}
   const all=[root];for(let index=0;index<all.length;index++)all.push(...all[index].children);
   for(const element of all){
@@ -269,7 +283,7 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
       if(element.parent?.localName==='initial'){
         const scope=element.parent.parent,target=getAttribute(element,'target');
         if(scope&&target)for(const id of target.value.split(/\s+/).filter(Boolean)){
-          const resolved=ids.get(id);let current=resolved?.parent,inside=false;
+          const resolved=idsFor(element).get(id);let current=resolved?.parent,inside=false;
           while(current){if(current===scope){inside=true;break;}current=current.parent;}
           if(!inside)out.push(problem(`initial target ${id} must be a descendant of its owning <${scope.localName}> scope.`,target.start,target.end,'schema.referenceScope'));
         }
@@ -279,15 +293,15 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
         const issue=eventDescriptorIssue(event.value);
         if(issue)out.push(problem(`Invalid transition event descriptor: ${issue}.`,event.start,event.end,'semantic.eventDescriptor'));
         else for(const descriptor of event.value.split(/\s+/).filter(Boolean)){
-          if(descriptor.startsWith('done.state.')&&!descriptor.endsWith('.*')){const id=descriptor.slice('done.state.'.length);if(!ids.has(id))out.push(problem(`Transition references missing completion state ${id}.`,event.start,event.end,'semantic.missingStateCompletion'));}
-          if(descriptor.startsWith('done.invoke.')&&!descriptor.endsWith('.*')){const id=descriptor.slice('done.invoke.'.length);if(!invokeIds.has(id))out.push(problem(`Transition references missing invoke completion ${id}.`,event.start,event.end,'semantic.missingInvokeCompletion'));}
+          if(descriptor.startsWith('done.state.')&&!descriptor.endsWith('.*')){const id=descriptor.slice('done.state.'.length);if(!idsFor(element).has(id))out.push(problem(`Transition references missing completion state ${id}.`,event.start,event.end,'semantic.missingStateCompletion'));}
+          if(descriptor.startsWith('done.invoke.')&&!descriptor.endsWith('.*')){const id=descriptor.slice('done.invoke.'.length);if(!invokeIdsFor(element).has(id))out.push(problem(`Transition references missing invoke completion ${id}.`,event.start,event.end,'semantic.missingInvokeCompletion'));}
         }
       }
     }
     if(element.localName==='send'){
       const target=getAttribute(element,'target');
       if(target?.value.startsWith('#_')&&!['#_internal','#_parent'].includes(target.value)&&!target.value.startsWith('#_scxml_')){
-        const invokeId=target.value.slice(2);if(!invokeIds.has(invokeId))out.push(problem(`Send target references missing invoke ID ${invokeId}.`,target.start,target.end,'io.missingInvokeTarget'));
+        const invokeId=target.value.slice(2);if(!invokeIdsFor(element).has(invokeId))out.push(problem(`Send target references missing invoke ID ${invokeId}.`,target.start,target.end,'io.missingInvokeTarget'));
       }
     }
   }

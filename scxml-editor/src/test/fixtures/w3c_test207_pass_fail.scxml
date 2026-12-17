@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:conf="http://www.w3.org/2005/scxml-conformance" initial="s0" version="1.0" datamodel="ecmascript" name="ScxmlTest207">
+  <state id="s0" initial="s01">
+    <onentry><send delayexpr="'2s'" event="timeout"/></onentry>
+    <invoke type="scxml">
+      <content>
+        <scxml datamodel="ecmascript" initial="sub0" name="ScxmlSub" version="1.0" xmlns="http://www.w3.org/2005/07/scxml">
+          <state id="sub0">
+            <onentry>
+              <send delayexpr="'1s'" event="event1" id="foo"/>
+              <send delayexpr="'1.5s'" event="event2"/>
+              <send event="childToParent" target="#_parent"/>
+            </onentry>
+            <transition event="event1" target="subFinal"><send target="#_parent" event="pass"/></transition>
+            <transition event="*" target="subFinal"><send target="#_parent" event="fail"/></transition>
+          </state>
+          <final id="subFinal"/>
+        </scxml>
+      </content>
+    </invoke>
+    <transition event="timeout" target="fail"/>
+    <state id="s01"><transition event="childToParent" target="s02"><cancel sendid="foo"/></transition></state>
+    <state id="s02"><transition event="pass" target="pass"/><transition event="fail" target="fail"/></state>
+  </state>
+  <final id="pass"><onentry><log expr="'pass'" label="Outcome"/></onentry></final>
+  <final id="fail"><onentry><log expr="'fail'" label="Outcome"/></onentry></final>
+</scxml>

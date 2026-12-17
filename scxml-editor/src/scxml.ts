@@ -212,7 +212,14 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
     const groups=order[element.localName]; if(!groups)return; let highest=-1;
     for(const child of element.children){if(child.name.includes(':'))continue;const index=groups.findIndex(group=>group.includes(child.localName));if(index<0)continue;if(index<highest)add(`<${child.localName}> is out of order inside <${element.localName}>.`,child,'schema.ordering');else highest=index;}
   };
+    const isAssignmentPayload=(element:XmlSourceElement):boolean=>{
+      let current:XmlSourceElement|undefined=element.parent;
+      while(current){if(current.localName==='assign')return true;if(current.localName==='scxml')return false;current=current.parent;}
+      return false;
+    };
   const visit=(element:XmlSourceElement):void=>{
+      // XML-valued assignment children are data, not states in the enclosing chart.
+      if(isAssignmentPayload(element))return;
     const local=element.localName, qualified=element.name.includes(':');
     const elementPrefix=qualified?element.name.slice(0,element.name.indexOf(':')):'';
     if(qualified&&!namespaceInScope(element,elementPrefix))add(`Namespace prefix ${elementPrefix} is not declared.`,element,'schema.namespacePrefix');

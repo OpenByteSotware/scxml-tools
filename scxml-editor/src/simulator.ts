@@ -176,7 +176,8 @@ export class ScxmlSimulator {
   LOG2E:Math.LOG2E,PI:Math.PI,SQRT1_2:Math.SQRT1_2,SQRT2:Math.SQRT2
  });
  private createEvent(name:string,type:ScxmlEvent['type'],values:Partial<Omit<ScxmlEvent,'name'|'type'|'data'>> & {data?:unknown}={}):ScxmlEvent{return{name,type,sendid:values.sendid,origin:values.origin,origintype:values.origintype,invokeid:values.invokeid,invocationToken:values.invocationToken,data:values.data};}
- private ioProcessors():Record<string,unknown>{const location=`#_scxml_${this.sessionId}`;return{'http://www.w3.org/TR/scxml/#SCXMLEventProcessor':{location},scxml:{location}};}
+ private readonly ioProcessorValue:Record<string,unknown>=(()=>{const processor=Object.freeze({location:`#_scxml_${this.sessionId}`});return Object.freeze({'http://www.w3.org/TR/scxml/#SCXMLEventProcessor':processor,scxml:processor});})();
+   private ioProcessors():Record<string,unknown>{return this.ioProcessorValue;}
  private assign(location:string,value:unknown):void{const root=/^[A-Za-z_$][\w$]*/.exec(location.trim())?.[0];if(root&&this.isProtectedSystemVariable(root))throw new Error(`System variable ${root} is read-only`);const reference=this.locationReference(location,true);reference.object[reference.key]=value;}
  private isProtectedSystemVariable(name:string):boolean{return name==='_event'||name==='_sessionid'||name==='_name'||name==='_ioprocessors';}
  private isScxmlProcessor(type:string|undefined):boolean{return type==='scxml'||type==='http://www.w3.org/TR/scxml'||type==='http://www.w3.org/TR/scxml/'||type==='http://www.w3.org/TR/scxml/#SCXMLEventProcessor';}

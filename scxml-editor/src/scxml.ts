@@ -154,7 +154,7 @@ function namespaceInScope(element: XmlSourceElement, prefix: string): string | u
 }
 function isXmlId(value: string): boolean { return /^[A-Za-z_][\w.-]*$/.test(value); }
 function isUri(value: string): boolean { try { new URL(value, 'file:///scxml/'); return !/\s/.test(value); } catch { return false; } }
-function isDelay(value: string): boolean { return /^(?:\d+(?:\.\d+)?)(?:ms|s)$/.test(value); }
+function isDelay(value: string): boolean { return /^(?:\d+(?:\.\d+)?|\.\d+)(?:ms|s)$/.test(value); }
 function eventDescriptorIssue(value:string):string|undefined{
   if(!value.trim())return'event descriptor list must not be empty';
   for(const descriptor of value.trim().split(/\s+/)){

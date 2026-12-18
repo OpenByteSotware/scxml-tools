@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="s0">
+ <datamodel><data id="Var1" expr="'foo'"/></datamodel>
+ <state id="s0">
+  <onentry><send event="timeout" delay="5s"/><assign location="Var1" expr="'file:test216sub1.scxml'"/></onentry>
+  <invoke srcexpr="Var1" type="http://www.w3.org/TR/scxml"/>
+  <transition event="done.invoke" target="pass"/><transition event="*" target="fail"/>
+ </state>
+ <final id="pass"/><final id="fail"/>
+</scxml>

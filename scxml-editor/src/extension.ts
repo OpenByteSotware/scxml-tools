@@ -101,7 +101,24 @@ class StateChartEditorProvider implements vscode.CustomTextEditorProvider {
       if (event.document.uri.toString() === document.uri.toString()) { update(); }
     });
     panel.onDidDispose(() => change.dispose());
-    const loadSimulationResources=async ():Promise<Map<string,string>>=>{const resources=new Map<string,string>(),visited=new Set<string>();const load=async(text:string,base:vscode.Uri):Promise<void>=>{const source=parseXmlSource(text);for(const element of source.elements){const attribute=getAttribute(element,'src');if(!attribute||!['invoke','script','data'].includes(element.localName))continue;const reference=attribute.value;let uri:vscode.Uri;try{uri=/^[A-Za-z][A-Za-z0-9+.-]*:/.test(reference)?vscode.Uri.parse(reference):vscode.Uri.joinPath(base,'..',reference);}catch{continue;}const key=uri.toString();if(visited.has(key)||uri.scheme!=='file')continue;visited.add(key);try{const content=Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('utf8');addResourceAliases(resources,key,content);addResourceAliases(resources,reference,content);if(element.localName==='invoke')await load(content,uri);}catch{}}};await load(document.getText(),document.uri);return resources;};
+    const loadSimulationResources=async ():Promise<Map<string,string>>=>{const resources=new Map<string,string>(),visited=new Set<string>();const load=async(text:string,base:vscode.Uri):Promise<void>=>{const source=parseXmlSource(text);for(const element of source.elements){const attribute=getAttribute(element,'src');if(!attribute||!['invoke','script','data'].includes(element.localName))continue;const reference=attribute.value;let uri:vscode.Uri;try{uri=/^[A-Za-z][A-Za-z0-9+.-]*:/.test(reference)?vscode.Uri.parse(reference):vscode.Uri.joinPath(base,'..',reference);}catch{continue;}const key=uri.toString();if(visited.has(key)||uri.scheme!=='file')continue;visited.add(key);try{const content=Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('utf8');addResourceAliases(resources,key,content);addResourceAliases(resources,reference,content);if(element.localName==='invoke')await load(content,uri);}catch{}}};await load(document.getText(),document.uri);
+      // srcexpr is evaluated after onentry, so its target cannot be inferred from
+      // a literal src attribute. Index neighboring SCXML documents before running.
+      const directories=[vscode.Uri.joinPath(document.uri,'..'),vscode.Uri.joinPath(document.uri,'..','..')];
+      for(const directory of directories){
+        if(directory.scheme!=='file')continue;
+        let entries:[string,vscode.FileType][];
+        try{entries=await vscode.workspace.fs.readDirectory(directory);}catch{continue;}
+        for(const [name,kind] of entries){
+          if(kind!==vscode.FileType.File||!name.toLowerCase().endsWith('.scxml'))continue;
+          const uri=vscode.Uri.joinPath(directory,name),key=uri.toString();
+          if(visited.has(key))continue;
+          visited.add(key);
+          try{const content=Buffer.from(await vscode.workspace.fs.readFile(uri)).toString('utf8');addResourceAliases(resources,key,content);}
+          catch{/* Missing or unreadable optional sibling resource. */}
+        }
+      }
+      return resources;};
     const createSimulator=async ():Promise<ScxmlSimulator>=>{const resources=await loadSimulationResources();return new ScxmlSimulator(document.getText(),{documentUri:document.uri.toString(),resolveResource:(uri:string,_kind:ScxmlResourceKind)=>findResource(resources,uri)});};
     const processSimulationResult=(result:ReturnType<ScxmlSimulator['initialize']>):void=>{void panel.webview.postMessage({command:'simulationState',snapshot:result.snapshot});for(const effect of result.effects){if(effect.kind==='cancel'){const timerKey=effect.sourceSessionId+':'+effect.id;const timer=simulatorTimers.get(timerKey);if(timer)clearTimeout(timer);simulatorTimers.delete(timerKey);simulator?.recordCancellation(effect.id);continue;}const timerKey=effect.sourceSessionId+':'+effect.id;const deliver=():void=>{simulatorTimers.delete(timerKey);if(simulator)processSimulationResult(simulator.deliverScheduled(effect));};if(effect.delayMs<=0)queueMicrotask(deliver);else simulatorTimers.set(timerKey,setTimeout(deliver,effect.delayMs));}};
     panel.onDidDispose(()=>clearSimulatorTimers());

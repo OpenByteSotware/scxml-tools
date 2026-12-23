@@ -175,7 +175,13 @@ export class ScxmlSimulator {
   E:Math.E,LN10:Math.LN10,LN2:Math.LN2,LOG10E:Math.LOG10E,
   LOG2E:Math.LOG2E,PI:Math.PI,SQRT1_2:Math.SQRT1_2,SQRT2:Math.SQRT2
  });
- private createEvent(name:string,type:ScxmlEvent['type'],values:Partial<Omit<ScxmlEvent,'name'|'type'|'data'>> & {data?:unknown}={}):ScxmlEvent{return{name,type,sendid:values.sendid,origin:values.origin,origintype:values.origintype,invokeid:values.invokeid,invocationToken:values.invocationToken,data:values.data};}
+ private createEvent(name:string,type:ScxmlEvent['type'],values:Partial<Omit<ScxmlEvent,'name'|'type'|'data'>> & {data?:unknown}={}):ScxmlEvent{
+    // SCXML send IDs identify pending sends and send-related platform errors.
+    // Successful deliveries must not expose a sendid on _event, even when the
+    // originating <send> has an explicit id or idlocation.
+    const sendid=type==='platform'&&name.startsWith('error.')?values.sendid:undefined;
+    return{name,type,sendid,origin:values.origin,origintype:values.origintype,invokeid:values.invokeid,invocationToken:values.invocationToken,data:values.data};
+   }
  private readonly ioProcessorValue:Record<string,unknown>=(()=>{const processor=Object.freeze({location:`#_scxml_${this.sessionId}`});return Object.freeze({'http://www.w3.org/TR/scxml/#SCXMLEventProcessor':processor,scxml:processor});})();
    private ioProcessors():Record<string,unknown>{return this.ioProcessorValue;}
  private assign(location:string,value:unknown):void{const root=/^[A-Za-z_$][\w$]*/.exec(location.trim())?.[0];if(root&&this.isProtectedSystemVariable(root))throw new Error(`System variable ${root} is read-only`);const reference=this.locationReference(location,true);reference.object[reference.key]=value;}

@@ -30,11 +30,11 @@ suite('Stage 39 dynamic send and cancel semantics', () => {
     assert.ok(result.effects.some(item=>item.kind==='cancel'&&item.id==='timer'));
   });
 
-  test('scheduled delivery exposes send metadata and payload in _event', () => {
+  test('scheduled delivery omits sendid but preserves payload in _event', () => {
     const xml=`<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="a"><datamodel><data id="seen" expr="''"/><data id="data" expr="0"/></datamodel><state id="a"><transition event="go" target="b"><assign location="seen" expr="_event.sendid"/><assign location="data" expr="_event.data.value"/></transition></state><state id="b"/></scxml>`;
     const simulator=new ScxmlSimulator(xml);simulator.initialize();
     const result=simulator.dispatch('go','scheduled',{sendid:'timer7',data:{value:42}}).snapshot;
-    assert.strictEqual(result.dataModel.seen,'timer7');
+    assert.strictEqual(result.dataModel.seen,undefined);
     assert.strictEqual(result.dataModel.data,42);
   });
 });

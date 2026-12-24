@@ -284,7 +284,18 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
   const all=[root];for(let index=0;index<all.length;index++)all.push(...all[index].children);
   for(const element of all){
     if(element.name.includes(':'))continue;
-    if(element.localName==='scxml'||element.localName==='state')checkRef(element,'initial',element);
+    if(element.localName==='scxml'||element.localName==='state'){
+        // An initial IDREFS list may select descendants, including atomic states
+        // in separate regions of a nested parallel. It is not limited to direct children.
+        const initial=getAttribute(element,'initial');
+        if(initial)for(const id of initial.value.split(/\s+/).filter(Boolean)){
+          const resolved=idsFor(element).get(id);
+          if(!resolved){out.push(problem(`initial references missing ID ${id}.`,initial.start,initial.end,'schema.missingReference'));continue;}
+          let parent=resolved.parent,inside=false;
+          while(parent){if(parent===element){inside=true;break;}parent=parent.parent;}
+          if(!inside)out.push(problem(`initial target ${id} must be a descendant of its owning <${element.localName}> scope.`,initial.start,initial.end,'schema.referenceScope'));
+        }
+      }
     if(element.localName==='transition'){
       checkRef(element,'target');
       if(element.parent?.localName==='initial'){

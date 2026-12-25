@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="start">
+  <state id="start">
+    <onentry><raise event="internal.go"/></onentry>
+    <transition event="internal.go" target="middle"/>
+  </state>
+  <state id="middle">
+    <onentry><send event="timer.go" delay="20ms"/></onentry>
+    <transition event="timer.go" target="check"/>
+  </state>
+  <state id="check">
+    <transition target="pass"/>
+    <transition event="*" target="fail"/>
+  </state>
+  <final id="pass"/><final id="fail"/>
+</scxml>

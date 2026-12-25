@@ -80,13 +80,15 @@ function setInitialInOwningScope(text: string, stateId: string, initial: boolean
     if (!parentState) { throw new Error(`Parent state ${parent.id} was not found.`); }
     // A parallel activates every direct region. Its children do not compete for one initial slot.
     if (parentState.localName === 'parallel') { return text; }
-    if (initial) { return setSourceAttribute(text, parentState, 'initial', stateId); }
-    return getAttribute(parentState, 'initial')?.value === stateId ? setSourceAttribute(text, parentState, 'initial', '') : text;
+    const values = (getAttribute(parentState, 'initial')?.value ?? '').split(/\s+/).filter(Boolean);
+    if (initial) return setSourceAttribute(text, parentState, 'initial', values.includes(stateId) ? values.join(' ') : [...values, stateId].join(' '));
+    return values.includes(stateId) ? setSourceAttribute(text, parentState, 'initial', values.filter(id => id !== stateId).join(' ')) : text;
   }
   const root = findRootElement(text);
   if (!root) { throw new Error('The SCXML root element was not found.'); }
-  if (initial) { return setSourceAttribute(text, root, 'initial', stateId); }
-  return getAttribute(root, 'initial')?.value === stateId ? setSourceAttribute(text, root, 'initial', '') : text;
+  const values = (getAttribute(root, 'initial')?.value ?? '').split(/\s+/).filter(Boolean);
+  if (initial) return setSourceAttribute(text, root, 'initial', values.includes(stateId) ? values.join(' ') : [...values, stateId].join(' '));
+  return values.includes(stateId) ? setSourceAttribute(text, root, 'initial', values.filter(id => id !== stateId).join(' ')) : text;
 }
 
 export function updateTransition(text: string, update: TransitionUpdate): string {
@@ -116,7 +118,7 @@ export function createState(text: string, state: NewState): string {
 }
 export function deleteState(text:string,id:string):string{
   const state=findElementById(parseXmlSource(text),new Set(['state','parallel','final','history']),id);if(!state)throw new Error(`State ${id} was not found.`);let result=removeElementWithLeadingIndent(text,state),changed=true;
-  while(changed){changed=false;for(const element of parseXmlSource(result).elements){const initial=getAttribute(element,'initial');if(initial?.value===id){result=setSourceAttribute(result,element,'initial','');changed=true;break;}if(element.localName==='transition'){const target=getAttribute(element,'target');if(target){const value=target.value.split(/\s+/).filter(item=>item&&item!==id).join(' ');if(value!==target.value){result=setSourceAttribute(result,element,'target',value);changed=true;break;}}}}}return result;
+  while(changed){changed=false;for(const element of parseXmlSource(result).elements){const initial=getAttribute(element,'initial');if(initial?.value.split(/\s+/).includes(id)){result=setSourceAttribute(result,element,'initial',initial.value.split(/\s+/).filter(value=>value&&value!==id).join(' '));changed=true;break;}if(element.localName==='transition'){const target=getAttribute(element,'target');if(target){const value=target.value.split(/\s+/).filter(item=>item&&item!==id).join(' ');if(value!==target.value){result=setSourceAttribute(result,element,'target',value);changed=true;break;}}}}}return result;
 }
 export function createTransition(text:string,transition:NewTransition):string{
   const state=findElementById(parseXmlSource(text),new Set(['state','parallel','history']),transition.stateId);if(!state)throw new Error(`State ${transition.stateId} was not found.`);let tag='<transition/>';tag=setAttribute(tag,'event',transition.event.trim());tag=setAttribute(tag,'cond',transition.cond.trim());tag=setAttribute(tag,'target',transition.targets.trim());tag=setAttribute(tag,'type',transition.type==='internal'||transition.type==='external'?transition.type:'');const base=indentationAt(text,state.start),indent=base+'  ';
@@ -308,7 +310,7 @@ export function updateRootProperties(text: string, update: RootPropertiesUpdate)
   const root = findRootElement(text);
   if (!root) { throw new Error('The SCXML root element was not found.'); }
   const target = String(update.initialTarget ?? '').trim();
-  if (target && !findState(text, target)) { throw new Error(`Initial target ${target} was not found.`); }
+  for (const id of target.split(/\s+/).filter(Boolean)) if (!findState(text, id)) { throw new Error(`Initial target ${id} was not found.`); }
   let result = text;
   const attributes: Array<[string, string]> = [
     ['version', update.version.trim() || '1.0'],
@@ -330,7 +332,7 @@ export function updateRootProperties(text: string, update: RootPropertiesUpdate)
 export function updateExplicitInitial(text: string, update: ExplicitInitialUpdate): string {
   const target = String(update.target ?? '').trim();
   if (!target) { throw new Error('Initial transition target is required.'); }
-  if (!findState(text, target)) { throw new Error(`Initial target ${target} was not found.`); }
+  for (const id of target.split(/\s+/).filter(Boolean)) if (!findState(text, id)) { throw new Error(`Initial target ${id} was not found.`); }
   return setExplicitInitialElement(text, update.scopeId, target, '', update.explicit);
 }
 

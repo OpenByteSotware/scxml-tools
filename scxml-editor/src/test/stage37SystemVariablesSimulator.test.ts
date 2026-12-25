@@ -33,11 +33,11 @@ suite('Stage 37 SCXML system variables, _event, and In()', () => {
     assert.strictEqual(result.dataModel.location,`#_scxml_${result.dataModel.session}`);
   });
 
-  test('internal send leaves sendid undefined and preserves SCXML origin metadata', () => {
+  test('explicit internal send retains sendid and SCXML origin metadata', () => {
     const xml=`<scxml xmlns="http://www.w3.org/2005/07/scxml" version="1.0" datamodel="ecmascript" initial="a"><datamodel><data id="sendid" expr="''"/><data id="origin" expr="''"/></datamodel><state id="a"><onentry><send id="request1" event="next" target="#_internal"/></onentry><transition event="next" target="b"><assign location="sendid" expr="_event.sendid"/><assign location="origin" expr="_event.origin"/></transition></state><state id="b"/></scxml>`;
     const result=new ScxmlSimulator(xml).initialize().snapshot;
     assert.deepStrictEqual(result.active,['b']);
-    assert.strictEqual(result.dataModel.sendid,undefined);
+    assert.strictEqual(result.dataModel.sendid,'request1');
     assert.match(String(result.dataModel.origin),/^#_scxml_scxml-\d+$/);
   });
 });

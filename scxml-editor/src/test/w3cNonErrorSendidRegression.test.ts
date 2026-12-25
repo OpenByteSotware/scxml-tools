@@ -17,8 +17,8 @@ suite('W3C successful send event has no sendid', () => {
     assert.strictEqual(result.snapshot.completed, true);
     assert.deepStrictEqual(result.snapshot.logs, ['Outcome: "pass"']);
   });
-  test('explicit send ID remains usable for cancellation but not normal event metadata', () => {
-    const xml = fixture.replace('<send event="foo"/>', '<send id="known" event="foo"/>');
+  test('explicit send ID is exposed on successful event metadata', () => {
+    const xml = fixture.replace('<send event="foo"/>', '<send id="known" event="foo"/>').replace("typeof _event.sendid === 'undefined'", "_event.sendid === 'known'");
     const sim = new ScxmlSimulator(xml);
     const first = sim.initialize();
     const send = first.effects.find(effect => effect.kind === 'send');

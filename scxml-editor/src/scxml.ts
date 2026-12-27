@@ -259,7 +259,8 @@ function validateScxmlTree(text: string, root: XmlSourceElement, out: ScxmlProbl
         const auto=getAttribute(element,'autoforward')?.value;if(auto&&auto!=='true'&&auto!=='false')add('invoke autoforward must be true or false.',element,'schema.boolean','autoforward');
         const src=getAttribute(element,'src')?.value;if(src&&!isUri(src))add('invoke src must be a valid URI reference.',element,'schema.uri','src');
         const type=getAttribute(element,'type')?.value;if(type&&type!==SCXML_PROCESSOR_ALIAS&&!isUri(type))add('invoke type must be scxml or an absolute/relative processor URI.',element,'io.processorType','type');
-        const namelist=getAttribute(element,'namelist')?.value;if(namelist&&!namelist.split(/\s+/).every(isXmlId))add('invoke namelist must contain valid identifiers.',element,'schema.namelist','namelist');
+        const namelist=getAttribute(element,'namelist')?.value;// Invalid invoke namelist locations are evaluated at runtime and raise error.execution.
+          // Do not reject the document before the simulator can exercise that path.
         if(children('content').length>1)add('<invoke> may contain at most one content.',element,'schema.cardinality');if(children('finalize').length>1)add('<invoke> may contain at most one finalize.',element,'schema.cardinality');if(children('content').length&&(getAttribute(element,'src')||getAttribute(element,'srcexpr')))add('<invoke> cannot combine src or srcexpr with content.',element,'schema.contentConflict');
         const inline=children('content')[0]?.children.find(child=>child.localName==='scxml');
         if(inline&&type&&!isScxmlProcessorType(type))add('Inline SCXML content requires invoke type scxml or the SCXML processor URI.',element,'invoke.inlineType','type');

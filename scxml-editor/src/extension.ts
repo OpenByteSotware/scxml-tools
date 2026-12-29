@@ -361,8 +361,8 @@ function renderPage(model: ScxmlModel, sourceText: string, fileName: string, sav
     if (rootX + size.width > width && rootX > 40) { rootX = 40; rootY += rowHeight + gapY; rowHeight = 0; }
     place(state, rootX, rootY); rootX += size.width + gapX; rowHeight = Math.max(rowHeight, size.height);
   }
-  const maxX = Math.max(width, ...allStates.map(state => positions.get(state.id)!.x + dimensions.get(state.id)!.width + 80));
-  const maxY = Math.max(420, ...allStates.map(state => positions.get(state.id)!.y + dimensions.get(state.id)!.height + 100));
+  const maxX = Math.max(1800, width, ...allStates.map(state => positions.get(state.id)!.x + dimensions.get(state.id)!.width + 240));
+  const maxY = Math.max(1200, ...allStates.map(state => positions.get(state.id)!.y + dimensions.get(state.id)!.height + 280));
   const edges = allStates.flatMap(source => source.transitions.flatMap((transition, transitionIndex) => transition.targets.map((target, targetIndex) => {
     if (!positions.has(target)) { return ''; }
     const eventless = !transition.event; const multiTarget = transition.targets.length > 1;
